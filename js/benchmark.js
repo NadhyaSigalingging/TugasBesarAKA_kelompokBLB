@@ -3,8 +3,8 @@ const Benchmark = (function () {
 
   const BATAS = {
     PANGGILAN_REKURSIF: 40000000, 
-    REKURSIF_LAIN: 25,            
-    REKURSIF_TERBAIK: 2000,       
+    REKURSIF_LAIN: 25,           
+    REKURSIF_TERBAIK: 2000,      
     UKURAN_MAKS: 3000,            
   };
 
@@ -14,7 +14,6 @@ const Benchmark = (function () {
     memo: "Rekursif + memoization",
   };
 
- 
   function tunda() {
     return new Promise(function (selesai) { setTimeout(selesai, 0); });
   }
@@ -63,7 +62,7 @@ const Benchmark = (function () {
       const kasus = Simulasi.buatKasus(skenario, n, opsi.siswa1, opsi.siswa2, seed + n);
       const a = kasus.a;
       const b = kasus.b;
-      const acuan = Algoritma.lcsIteratif(a, b); // nilai pembanding (tidak diukur)
+      const acuan = Algoritma.lcsIteratif(a, b); 
 
       const fungsi = {
         iteratif: function () { return Algoritma.lcsIteratif(a, b); },
@@ -84,7 +83,7 @@ const Benchmark = (function () {
               continue;
             }
           }
-          const nilai = fungsi[nama]();          
+          const nilai = fungsi[nama]();        
           if (nilai !== acuan) row.sama = false;
           row[nama + "Ms"] = ukurWaktu(fungsi[nama], ulangi);
         } catch (e) {
