@@ -1,0 +1,2 @@
+
+await Benchmark.jalankan(opsi)
