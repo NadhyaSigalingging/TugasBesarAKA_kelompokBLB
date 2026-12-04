@@ -5,7 +5,7 @@ const Benchmark = (function () {
     PANGGILAN_REKURSIF: 40000000, 
     REKURSIF_LAIN: 25,           
     REKURSIF_TERBAIK: 2000,      
-    UKURAN_MAKS: 3000,            
+    UKURAN_MAKS: 10000,            
   };
 
   const NAMA = {

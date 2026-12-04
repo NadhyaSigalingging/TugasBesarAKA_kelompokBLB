@@ -168,6 +168,7 @@
             <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="5, 8, 10, 12, 13, 14">n kecil</button>
             <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="10, 50, 100, 250, 500, 1000">n menengah</button>
             <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="100, 250, 500, 1000, 2000">n besar</button>
+            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="1, 10, 50, 100, 500, 1000, 2500, 5000, 10000">n 1 – 10000</button>
           </div>
         </div>
 
@@ -258,10 +259,14 @@
         <div class="kartu p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold">Grafik running time</h3>
-            <label class="flex items-center gap-2 text-sm">
-              <input id="chkLog" type="checkbox" /> Skala logaritmik (sumbu Y)
-            </label>
-          </div>
+                        <div class="flex flex-wrap items-center gap-4">
+              <label class="flex items-center gap-2 text-sm">
+                <input id="chkLog" type="checkbox" /> Skala log (sumbu Y)
+              </label>
+              <label class="flex items-center gap-2 text-sm">
+                <input id="chkLogX" type="checkbox" /> Skala log (sumbu X)
+              </label>
+            </div>
           <div class="mt-3 h-80 sm:h-96"><canvas id="canvasGrafik" role="img" aria-label="Grafik running time terhadap ukuran input"></canvas></div>
           <p id="pesanGrafik" class="mt-2 text-sm text-muted"></p>
         </div>

@@ -450,10 +450,10 @@ function renderGrafik(baris) {
         },
       },
       scales: {
-        x: {
-          type: "linear",
-          title: { display: true, text: "Ukuran input (n = jumlah soal)", color: teks, font: { weight: "600" } },
-          ticks: { color: teks, precision: 0 }, grid: { color: garis },
+               x: {
+          type: $("chkLogX").checked ? "logarithmic" : "linear",
+          title: { display: true, text: "Ukuran input (n = jumlah soal)" + ($("chkLogX").checked ? ", skala log" : ""), color: teks, font: { weight: "600" } },
+          ticks: { color: teks }, grid: { color: garis },
         },
         y: {
           type: log ? "logarithmic" : "linear",
@@ -522,6 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btnJalankan").addEventListener("click", klikJalankan);
   $("btnCsv").addEventListener("click", unduhCsv);
   $("chkLog").addEventListener("change", renderUlangGrafik);
+  $("chkLogX").addEventListener("change", renderUlangGrafik);
   document.querySelectorAll("[data-preset]").forEach((tombol) =>
     tombol.addEventListener("click", () => { $("inputUkuran").value = tombol.dataset.preset; })
   );
