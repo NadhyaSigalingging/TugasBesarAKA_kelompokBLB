@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Uji Algoritma LCS</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; color: #1f2937; }
+    table { border-collapse: collapse; margin-bottom: 24px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 12px; text-align: left; }
+    th { background: #f3f4f6; }
+    td.angka { text-align: right; }
+    .lulus { color: #15803d; font-weight: bold; }
+    .gagal { color: #b91c1c; font-weight: bold; }
+    h2 { margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <h1>Uji Algoritma LCS</h1>
+  <p id="ringkasan"></p>
+
+  <h2>1. Contoh kecil (jawaban sudah diketahui)</h2>
+  <table id="tabelKecil"></table>
+
+  <h2>2. Uji acak: 300 pasangan string, ketiga versi harus selalu sama</h2>
+  <p id="hasilAcak"></p>
+
+  <h2>3. Uji detail: subsequence dan posisi harus valid</h2>
+  <p id="hasilDetail"></p>
+
+  <h2>4. Pengamatan waktu (kasus terburuk: tidak ada huruf yang sama)</h2>
+  <table id="tabelWaktu"></table>
+
+  <script src="js/algoritma.js"></script>
+  <script>
+    let totalGagal = 0;
+
+    // ---------- 1. Contoh kecil ----------
+    const kasus = [
+      ["ABCBDAB", "BDCABA", 4],
+      ["AGGTAB", "GXTXAYB", 4],
+      ["ABCDEF", "FBDAMN", 2],
+      ["ABC", "ABC", 3],
+      ["AAAA", "BBBB", 0],
+      ["", "ABC", 0],
+      ["A", "A", 1],
+      ["ABCD", "DCBA", 1],
+    ];
+    let html = "<tr><th>String A</th><th>String B</th><th>Harapan</th><th>Iteratif</th><th>Rekursif</th><th>Memo</th><th>Status</th></tr>";
+    kasus.forEach(function (k) {
+      const it = Algoritma.lcsIteratif(k[0], k[1]);
+      const re = Algoritma.lcsRekursif(k[0], k[1]);
+      const me = Algoritma.lcsMemo(k[0], k[1]);
+      const ok = it === k[2] && re === k[2] && me === k[2];
+      if (!ok) totalGagal++;
+      html += "<tr><td>" + (k[0] || "(kosong)") + "</td><td>" + k[1] + "</td><td class='angka'>" + k[2] +
+        "</td><td class='angka'>" + it + "</td><td class='angka'>" + re + "</td><td class='angka'>" + me +
+        "</td><td class='" + (ok ? "lulus" : "gagal") + "'>" + (ok ? "LULUS" : "GAGAL") + "</td></tr>";
+    });
+    document.getElementById("tabelKecil").innerHTML = html;
+
+    // ---------- 2. Uji acak ----------
+    function stringAcak(panjang) {
+      let s = "";
+      for (let i = 0; i < panjang; i++) s += "ABCD"[Math.floor(Math.random() * 4)];
+      return s;
+    }
+    let gagalAcak = 0;
+    for (let t = 0; t < 300; t++) {
+      const a = stringAcak(Math.floor(Math.random() * 11)); // panjang 0..10
+      const b = stringAcak(Math.floor(Math.random() * 11));
+      const x = Algoritma.lcsIteratif(a, b);
+      const y = Algoritma.lcsRekursif(a, b);
+      const z = Algoritma.lcsMemo(a, b);
+      if (!(x === y && y === z)) gagalAcak++;
+    }
+    totalGagal += gagalAcak;
+    document.getElementById("hasilAcak").innerHTML =
+      gagalAcak === 0 ? "<span class='lulus'>LULUS</span> (0 ketidaksamaan dari 300 pasangan)"
+                      : "<span class='gagal'>GAGAL</span> (" + gagalAcak + " ketidaksamaan)";
+
+    // ---------- 3. Uji detail ----------
+    let gagalDetail = 0;
+    for (let t = 0; t < 300; t++) {
+      const a = stringAcak(Math.floor(Math.random() * 12));
+      const b = stringAcak(Math.floor(Math.random() * 12));
+      const d = Algoritma.lcsDetail(a, b);
+      let valid = d.panjang === Algoritma.lcsIteratif(a, b) &&
+                  d.subsequence.length === d.panjang &&
+                  d.posisiA.length === d.panjang && d.posisiB.length === d.panjang;
+      for (let k = 0; k < d.panjang && valid; k++) {
+        // huruf di posisi A dan B harus sama dengan huruf subsequence
+        if (a[d.posisiA[k]] !== d.subsequence[k] || b[d.posisiB[k]] !== d.subsequence[k]) valid = false;
+        // posisi harus naik (urut)
+        if (k > 0 && (d.posisiA[k] <= d.posisiA[k - 1] || d.posisiB[k] <= d.posisiB[k - 1])) valid = false;
+      }
+      if (!valid) gagalDetail++;
+    }
+    totalGagal += gagalDetail;
+    document.getElementById("hasilDetail").innerHTML =
+      gagalDetail === 0 ? "<span class='lulus'>LULUS</span> (300 pasangan valid)"
+                        : "<span class='gagal'>GAGAL</span> (" + gagalDetail + " tidak valid)";
+
+    // ---------- 4. Pengamatan waktu ----------
+    let htmlW = "<tr><th>n</th><th>Iteratif (ms)</th><th>Rekursif murni (ms)</th><th>Memo (ms)</th></tr>";
+    [8, 10, 12, 13].forEach(function (n) {
+      const a = "A".repeat(n);
+      const b = "B".repeat(n);
+      let t0 = performance.now(); Algoritma.lcsIteratif(a, b); const ti = performance.now() - t0;
+      t0 = performance.now(); Algoritma.lcsRekursif(a, b); const tr = performance.now() - t0;
+      t0 = performance.now(); Algoritma.lcsMemo(a, b); const tm = performance.now() - t0;
+      htmlW += "<tr><td class='angka'>" + n + "</td><td class='angka'>" + ti.toFixed(4) +
+        "</td><td class='angka'>" + tr.toFixed(4) + "</td><td class='angka'>" + tm.toFixed(4) + "</td></tr>";
+    });
+    document.getElementById("tabelWaktu").innerHTML = htmlW;
+
+    // ---------- Ringkasan ----------
+    document.getElementById("ringkasan").innerHTML = totalGagal === 0
+      ? "<span class='lulus'>SEMUA UJI LULUS</span>"
+      : "<span class='gagal'>ADA " + totalGagal + " UJI YANG GAGAL</span>";
+  </script>
+</body>
+</html>
