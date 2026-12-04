@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Uji Benchmark</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    table { border-collapse: collapse; margin: 12px 0 28px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 10px; }
+    td.angka { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <h1>Uji Benchmark</h1>
+  <p id="status">Menjalankan…</p>
+  <div id="keluaran"></div>
+
+  <script src="js/algoritma.js"></script>
+  <script src="js/simulasi.js"></script>
+  <script src="js/benchmark.js"></script>
+  <script>
+    const siswa1 = { nomor: 1, math: 72, reading: 72, writing: 74 };
+    const siswa2 = { nomor: 2, math: 69, reading: 90, writing: 88 };
+
+    async function uji(skenario, ukuran) {
+      const h = await Benchmark.jalankan({
+        algoritma: ["iteratif", "rekursif", "memo"],
+        ukuran: ukuran, skenario: skenario, siswa1: siswa1, siswa2: siswa2, ulangi: 3, seed: 2026,
+      });
+      const f = (v) => (v === null ? "—" : v.toFixed(5));
+      let html = "<h2>Skenario: " + skenario + "</h2><table><tr><th>n</th><th>Iteratif</th><th>Rekursif</th><th>Memo</th><th>LCS</th><th>Sama?</th><th>Catatan</th></tr>";
+      h.baris.forEach(function (r) {
+        html += "<tr><td class='angka'>" + r.n + "</td><td class='angka'>" + f(r.iteratifMs) + "</td><td class='angka'>" + f(r.rekursifMs) +
+          "</td><td class='angka'>" + f(r.memoMs) + "</td><td class='angka'>" + r.lcs + "</td><td>" + (r.sama ? "Ya" : "TIDAK") + "</td><td>" + r.catatan + "</td></tr>";
+      });
+      document.getElementById("keluaran").innerHTML += html + "</table>";
+    }
+
+    (async function () {
+      await uji("terbaik", [5, 10, 100, 1000]);
+      await uji("terburuk", [5, 8, 10, 12, 13]);
+      await uji("acak", [5, 10, 14, 30, 200]);
+      document.getElementById("status").textContent = "Selesai.";
+    })();
+  </script>
+</body>
+</html>
