@@ -1,0 +1,22 @@
+# ===== File sampah sistem operasi =====
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ===== Pengaturan pribadi editor =====
+.vscode/
+.idea/
+
+# ===== Dependensi dan log (jaga-jaga kalau nanti ada) =====
+node_modules/
+*.log
+
+# ===== File sementara =====
+*.tmp
+*.bak
+
+# CATATAN: data/StudentsPerformance.csv SENGAJA tidak diabaikan,
+# karena aplikasi web membutuhkannya saat dibuka lewat GitHub Pages.
+
+#Ignore vscode AI rules
+.github\instructions\codacy.instructions.md
