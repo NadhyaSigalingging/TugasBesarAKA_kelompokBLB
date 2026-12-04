@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Uji Simulasi</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    li { margin: 6px 0; }
+    .lulus { color: #15803d; font-weight: bold; }
+    .gagal { color: #b91c1c; font-weight: bold; }
+    code { background: #f3f4f6; padding: 2px 6px; }
+  </style>
+</head>
+<body>
+  <h1>Uji Simulasi</h1>
+  <ul id="daftar"></ul>
+  <h2>Contoh pola (n = 30, seed 2026)</h2>
+  <pre id="contoh"></pre>
+
+  <script src="js/algoritma.js"></script>
+  <script src="js/simulasi.js"></script>
+  <script>
+    const daftar = document.getElementById("daftar");
+    function cek(nama, ok, info) {
+      daftar.innerHTML += "<li><span class='" + (ok ? "lulus'>LULUS" : "gagal'>GAGAL") +
+        "</span> - " + nama + (info ? " <code>" + info + "</code>" : "") + "</li>";
+    }
+
+    const rata = { nomor: 1, math: 70, reading: 70, writing: 70 };
+    const sempurna = { nomor: 2, math: 100, reading: 100, writing: 100 };
+    const nol = { nomor: 3, math: 0, reading: 0, writing: 0 };
+
+    cek("Seed sama menghasilkan kunci sama", Simulasi.buatKunci(30, 7) === Simulasi.buatKunci(30, 7));
+    cek("Seed beda menghasilkan kunci beda", Simulasi.buatKunci(30, 7) !== Simulasi.buatKunci(30, 8));
+
+    const kunci = Simulasi.buatKunci(60, 2026);
+    cek("Panjang kunci = 60 dan hanya berisi A/B/C/D", kunci.length === 60 && /^[ABCD]+$/.test(kunci));
+
+    cek("Skor 100: pola = kunci", Simulasi.buatPola(kunci, sempurna, 5) === kunci);
+    const polaNol = Simulasi.buatPola(kunci, nol, 5);
+    let cocok = 0;
+    for (let i = 0; i < kunci.length; i++) if (kunci[i] === polaNol[i]) cocok++;
+    cek("Skor 0: tidak ada jawaban yang sama dengan kunci", cocok === 0);
+
+    const kBesar = Simulasi.buatKunci(3000, 11);
+    const pBesar = Simulasi.buatPola(kBesar, rata, 12);
+    let benar = 0;
+    for (let i = 0; i < 3000; i++) if (kBesar[i] === pBesar[i]) benar++;
+    const persen = benar / 30;
+    cek("Skor 70 -> persen benar mendekati 70 (65-75)", persen > 65 && persen < 75, persen.toFixed(1) + "%");
+
+    const best = Simulasi.buatKasus("terbaik", 20, rata, sempurna, 1);
+    cek("Skenario terbaik: string identik, LCS = n", best.a === best.b && Algoritma.lcsIteratif(best.a, best.b) === 20);
+    const worst = Simulasi.buatKasus("terburuk", 20, rata, sempurna, 1);
+    cek("Skenario terburuk: LCS = 0", Algoritma.lcsIteratif(worst.a, worst.b) === 0);
+    const acak = Simulasi.buatKasus("acak", 30, rata, nol, 2026);
+    cek("Skenario acak: panjang a dan b = 30", acak.a.length === 30 && acak.b.length === 30);
+
+    cek("hitungKemiripan(15, 30) = 50", Simulasi.hitungKemiripan(15, 30) === 50);
+    cek("hitungKemiripan(5, 8) = 62.5", Simulasi.hitungKemiripan(5, 8) === 62.5);
+
+    const b = Simulasi.bagian(30);
+    cek("bagian(30): k1 = 10, k2 = 20", b.k1 === 10 && b.k2 === 20);
+
+    const s1 = { nomor: 1, math: 72, reading: 72, writing: 74 };
+    const s2 = { nomor: 2, math: 69, reading: 90, writing: 88 };
+    const k = Simulasi.buatKasus("acak", 30, s1, s2, 2026);
+    const d = Algoritma.lcsDetail(k.a, k.b);
+    document.getElementById("contoh").textContent =
+      "Siswa 1 : " + k.a + "\nSiswa 2 : " + k.b + "\nLCS     : " + d.subsequence +
+      "\nPanjang : " + d.panjang + " -> kemiripan " + Simulasi.hitungKemiripan(d.panjang, 30) + "%";
+  </script>
+</body>
+</html>
