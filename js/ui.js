@@ -1,7 +1,7 @@
 
 "use strict";
 
-const SEED = 2026;           // seed tetap -> simulasi selalu konsisten
+const SEED = 2026;           
 const App = { siswa: [] };   // data siswa: [{ nomor, math, reading, writing }]
 const $ = (id) => document.getElementById(id);
 
