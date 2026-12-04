@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LCS Iteratif vs Rekursif | Kemiripan Pola Jawaban Ujian</title>
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Terapkan mode gelap sebelum halaman tampil (supaya tidak berkedip) -->
+  <script>
+    try {
+      var t = localStorage.getItem("tema");
+      if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- Tailwind via CDN; warna dibaca dari variabel di css/style.css -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: { sans: ["var(--font)"] },
+          colors: {
+            bg: "rgb(var(--bg) / <alpha-value>)",
+            surface: "rgb(var(--surface) / <alpha-value>)",
+            ink: "rgb(var(--ink) / <alpha-value>)",
+            muted: "rgb(var(--muted) / <alpha-value>)",
+            line: "rgb(var(--line) / <alpha-value>)",
+            primary: "rgb(var(--primary) / <alpha-value>)",
+            onprimary: "rgb(var(--onprimary) / <alpha-value>)",
+            accent: "rgb(var(--accent) / <alpha-value>)",
+            good: "rgb(var(--good) / <alpha-value>)",
+            bad: "rgb(var(--bad) / <alpha-value>)",
+            iter: "rgb(var(--c-iter) / <alpha-value>)",
+            rek: "rgb(var(--c-rek) / <alpha-value>)",
+            memo: "rgb(var(--c-memo) / <alpha-value>)",
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="bg-bg text-ink font-sans antialiased">
+  <a href="#studi-kasus" class="sr-only focus:not-sr-only focus:absolute focus:m-3 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Lewati ke konten</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-primary text-onprimary">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wider opacity-90">Tugas Besar · Analisis Kompleksitas Algoritma</p>
+          <h1 class="mt-2 text-2xl sm:text-4xl font-extrabold leading-tight">Kemiripan Pola Jawaban Ujian dengan LCS</h1>
+          <p class="mt-3 max-w-2xl opacity-95">
+            Membandingkan efisiensi Longest Common Subsequence versi <strong>iteratif</strong> dan <strong>rekursif</strong>
+            pada pola jawaban dua mahasiswa yang disimulasikan dari dataset <em>Students Performance in Exams</em>.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="chip"><i data-lucide="database" class="w-4 h-4"></i> 1.000 mahasiswa</span>
+            <span class="chip"><i data-lucide="timer" class="w-4 h-4"></i> Iteratif O(n·m)</span>
+            <span class="chip"><i data-lucide="trending-up" class="w-4 h-4"></i> Rekursif murni eksponensial</span>
+          </div>
+        </div>
+        <button id="btnTema" type="button" class="btn chip !p-3 shrink-0" aria-label="Ganti mode terang/gelap">
+          <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 pb-16 space-y-8">
+
+    <!-- ================= A. STUDI KASUS ================= -->
+    <section id="studi-kasus" class="kartu p-5 sm:p-7" aria-labelledby="judulA">
+      <div class="flex items-center gap-3">
+        <span class="ikon-bulat"><i data-lucide="users" class="w-5 h-5"></i></span>
+        <div>
+          <h2 id="judulA" class="text-xl font-bold">A. Studi Kasus: Kemiripan Dua Mahasiswa</h2>
+          <p class="text-sm text-muted">Pola jawaban disimulasikan dari nilai mahasiswa, lalu dibandingkan dengan LCS.</p>
+        </div>
+      </div>
+
+      <div id="pesanA" class="mt-4 space-y-3" aria-live="polite"></div>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 items-end">
+        <label class="lg:col-span-2 block">
+          <span class="label">Mahasiswa 1</span>
+          <select id="selSiswa1" class="input mt-1"></select>
+        </label>
+        <label class="lg:col-span-2 block">
+          <span class="label">Mahasiswa 2</span>
+          <select id="selSiswa2" class="input mt-1"></select>
+        </label>
+        <label class="block">
+          <span class="label">Jumlah soal (6–100)</span>
+          <input id="inputSoal" type="number" min="6" max="100" value="30" class="input mt-1" />
+        </label>
+        <button id="btnAcak" type="button" class="btn btn-sekunder">
+          <i data-lucide="shuffle" class="w-4 h-4"></i> Acak pasangan
+        </button>
+      </div>
+
+      <div id="kartuSiswa" class="mt-6 grid gap-4 md:grid-cols-2"></div>
+
+      <div class="mt-6">
+        <h3 class="font-semibold">Pola jawaban hasil simulasi</h3>
+        <p class="mt-1 text-sm text-muted flex flex-wrap items-center gap-2">
+          <span class="huruf huruf-lcs">A</span> huruf yang termasuk LCS
+          <span class="huruf">B</span> huruf lainnya
+        </p>
+        <div id="polaJawaban" class="mt-3 space-y-4"></div>
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <div class="kartu p-5">
+          <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="ruler" class="w-4 h-4"></i> Panjang LCS</div>
+          <p id="statLcs" class="mt-2 text-3xl font-extrabold tabular-nums">—</p>
+          <p id="ketLcs" class="text-sm text-muted">&nbsp;</p>
+        </div>
+        <div class="kartu p-5">
+          <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="percent" class="w-4 h-4"></i> Persentase kemiripan</div>
+          <p id="statMirip" class="mt-2 text-3xl font-extrabold tabular-nums text-primary">—</p>
+          <p class="text-sm text-muted">LCS ÷ jumlah soal × 100</p>
+        </div>
+        <div class="kartu p-5">
+          <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="text" class="w-4 h-4"></i> Isi subsequence</div>
+          <p id="statSub" class="mt-2 font-mono text-lg font-bold break-all">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= B. PERBANDINGAN EFISIENSI ================= -->
+    <section id="benchmark" class="kartu p-5 sm:p-7" aria-labelledby="judulB">
+      <div class="flex items-center gap-3">
+        <span class="ikon-bulat"><i data-lucide="gauge" class="w-5 h-5"></i></span>
+        <div>
+          <h2 id="judulB" class="text-xl font-bold">B. Perbandingan Efisiensi (Running Time)</h2>
+          <p class="text-sm text-muted">Pilih algoritma, ukuran input, dan skenario. Waktu diukur dengan <code>performance.now()</code> lalu dirata-rata.</p>
+        </div>
+      </div>
+
+      <div id="pesanB" class="mt-4 space-y-3" aria-live="polite"></div>
+
+      <div class="mt-5 grid gap-5 lg:grid-cols-3">
+        <fieldset class="rounded-xl border border-line p-4">
+          <legend class="label px-1">Algoritma</legend>
+          <label class="flex items-center gap-2 py-1"><input id="chkIter" type="checkbox" checked /> <span class="w-2.5 h-2.5 rounded-full bg-iter"></span> Iteratif (DP)</label>
+          <label class="flex items-center gap-2 py-1"><input id="chkRek" type="checkbox" checked /> <span class="w-2.5 h-2.5 rounded-full bg-rek"></span> Rekursif murni</label>
+          <label class="flex items-center gap-2 py-1"><input id="chkMemo" type="checkbox" checked /> <span class="w-2.5 h-2.5 rounded-full bg-memo"></span> Rekursif + memoization</label>
+        </fieldset>
+
+        <div class="lg:col-span-2">
+          <label class="block">
+            <span class="label">Ukuran input (jumlah soal n), pisahkan dengan koma</span>
+            <input id="inputUkuran" type="text" value="5, 8, 10, 12, 13, 14" class="input mt-1" inputmode="numeric" />
+          </label>
+          <div class="mt-2 flex flex-wrap gap-2 text-sm">
+            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="5, 8, 10, 12, 13, 14">n kecil</button>
+            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="10, 50, 100, 250, 500, 1000">n menengah</button>
+            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="100, 250, 500, 1000, 2000">n besar</button>
+          </div>
+        </div>
+
+        <label class="block">
+          <span class="label">Skenario</span>
+          <select id="selSkenario" class="input mt-1">
+            <option value="acak">Acak (dari dataset)</option>
+            <option value="terbaik">Terbaik (dua string identik)</option>
+            <option value="terburuk">Terburuk (tidak ada huruf sama)</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="label">Pengulangan (dirata-rata)</span>
+          <select id="selUlangi" class="input mt-1">
+            <option value="3">3 kali</option>
+            <option value="5" selected>5 kali</option>
+            <option value="10">10 kali</option>
+          </select>
+        </label>
+        <div class="flex items-end">
+          <button id="btnJalankan" type="button" class="btn btn-utama w-full">
+            <span id="spinner" class="spinner hidden"></span>
+            <i id="ikonJalan" data-lucide="play" class="w-4 h-4"></i>
+            <span id="teksJalankan">Jalankan</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="progressWrap" class="hidden mt-4" aria-live="polite">
+        <div class="flex justify-between text-sm text-muted"><span>Sedang mengukur…</span><span id="teksProgress">0%</span></div>
+        <div class="mt-1 h-2 rounded-full bg-line overflow-hidden">
+          <div id="barProgress" class="h-2 bg-primary transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Hasil (muncul setelah Jalankan) -->
+      <div id="hasilB" class="hidden mt-8 space-y-6">
+        <p id="metaHasil" class="text-sm text-muted"></p>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="kartu p-5">
+            <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="timer" class="w-4 h-4 text-iter"></i> Waktu iteratif</div>
+            <p id="statIter" class="mt-2 text-3xl font-extrabold tabular-nums">—</p>
+            <p id="ketIter" class="text-sm text-muted">&nbsp;</p>
+          </div>
+          <div class="kartu p-5">
+            <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="timer" class="w-4 h-4 text-rek"></i> Waktu rekursif murni</div>
+            <p id="statRek" class="mt-2 text-3xl font-extrabold tabular-nums">—</p>
+            <p id="ketRek" class="text-sm text-muted">&nbsp;</p>
+          </div>
+          <div class="kartu p-5">
+            <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="zap" class="w-4 h-4 text-accent"></i> Iteratif lebih cepat</div>
+            <p id="statRasio" class="mt-2 text-3xl font-extrabold tabular-nums text-primary">—</p>
+            <p id="ketRasio" class="text-sm text-muted">&nbsp;</p>
+          </div>
+        </div>
+
+        <div class="kartu overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-line">
+            <h3 class="font-bold">Tabel running time</h3>
+            <button id="btnCsv" type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm">
+              <i data-lucide="download" class="w-4 h-4"></i> Unduh CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-muted">
+                  <th class="px-3 py-3 text-right font-semibold border-b border-line">n</th>
+                  <th class="px-3 py-3 text-right font-semibold border-b border-line">Iteratif (ms)</th>
+                  <th class="px-3 py-3 text-right font-semibold border-b border-line">Rekursif murni (ms)</th>
+                  <th class="px-3 py-3 text-right font-semibold border-b border-line">Memoization (ms)</th>
+                  <th class="px-3 py-3 text-right font-semibold border-b border-line">LCS</th>
+                  <th class="px-3 py-3 text-center font-semibold border-b border-line">Hasil sama?</th>
+                  <th class="px-3 py-3 text-left font-semibold border-b border-line">Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="tabelBody"></tbody>
+            </table>
+          </div>
+          <p class="px-4 py-3 text-xs text-muted flex flex-wrap gap-x-4 gap-y-1">
+            <span><span class="font-semibold text-good">Hijau</span> = tercepat di barisnya</span>
+            <span><span class="font-semibold text-bad">Merah</span> = terlambat di barisnya</span>
+            <span>— = tidak dijalankan / dilewati</span>
+          </p>
+        </div>
+
+        <div class="kartu p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold">Grafik running time</h3>
+            <label class="flex items-center gap-2 text-sm">
+              <input id="chkLog" type="checkbox" /> Skala logaritmik (sumbu Y)
+            </label>
+          </div>
+          <div class="mt-3 h-80 sm:h-96"><canvas id="canvasGrafik" role="img" aria-label="Grafik running time terhadap ukuran input"></canvas></div>
+          <p id="pesanGrafik" class="mt-2 text-sm text-muted"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KOMPLEKSITAS ================= -->
+    <section class="kartu p-5 sm:p-7" aria-labelledby="judulK">
+      <div class="flex items-center gap-3">
+        <span class="ikon-bulat"><i data-lucide="book-open" class="w-5 h-5"></i></span>
+        <h2 id="judulK" class="text-xl font-bold">Kompleksitas Tiga Versi Algoritma</h2>
+      </div>
+      <div class="mt-5 grid gap-4 md:grid-cols-3 text-sm">
+        <div class="rounded-xl border border-line p-4">
+          <p class="font-bold text-iter">Iteratif (DP bottom-up)</p>
+          <p class="mt-1 text-2xl font-extrabold">O(n·m)</p>
+          <p class="mt-2 text-muted">Mengisi tabel (n+1)×(m+1); tiap sel dihitung tepat sekali dengan kerja tetap. Waktu sama di kasus terbaik maupun terburuk.</p>
+        </div>
+        <div class="rounded-xl border border-line p-4">
+          <p class="font-bold text-rek">Rekursif murni</p>
+          <p class="mt-1 text-2xl font-extrabold">Eksponensial</p>
+          <p class="mt-2 text-muted">Subproblem yang sama dihitung berulang. Terburuk ≈ 2·C(n+m, n) − 1 panggilan (≈ 4ⁿ untuk n = m). Terbaik (string identik) hanya O(n).</p>
+        </div>
+        <div class="rounded-xl border border-line p-4">
+          <p class="font-bold text-memo">Rekursif + memoization</p>
+          <p class="mt-1 text-2xl font-extrabold">O(n·m)</p>
+          <p class="mt-2 text-muted">Hasil tiap (i, j) disimpan, sehingga dihitung sekali. Kedalaman rekursi O(n+m), jadi n besar berisiko <em>stack overflow</em>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RIWAYAT ================= -->
+    <section class="kartu p-5 sm:p-7" aria-labelledby="judulR">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="ikon-bulat"><i data-lucide="history" class="w-5 h-5"></i></span>
+          <div>
+            <h2 id="judulR" class="text-xl font-bold">Riwayat Eksperimen</h2>
+            <p class="text-sm text-muted">Tersimpan di browser ini (10 terakhir).</p>
+          </div>
+        </div>
+        <button id="btnHapusRiwayat" type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm">Hapus riwayat</button>
+      </div>
+      <ul id="daftarRiwayat" class="mt-4 divide-y divide-line text-sm"></ul>
+    </section>
+  </main>
+
+  <footer class="text-center text-sm text-muted pb-10">
+    Tugas Besar Analisis Kompleksitas Algoritma · Semester Ganjil 2026/2027 · Disusun oleh [Nama A] dan [Nama B]
+  </footer>
+
+  <!-- Pustaka (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Kode kita (URUTAN WAJIB) -->
+  <script src="js/algoritma.js"></script>
+  <script src="js/simulasi.js"></script>
+  <script src="js/benchmark.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
