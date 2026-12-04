@@ -1,7 +1,4 @@
-/* =====================================================================
-   js/ui.js  (milik Orang B)
-   BAGIAN 1: dasar, tema, membaca CSV, studi kasus (bagian A halaman)
-   ===================================================================== */
+
 "use strict";
 
 const SEED = 2026;           // seed tetap -> simulasi selalu konsisten
@@ -220,4 +217,3 @@ document.addEventListener("DOMContentLoaded", () => {
   muatCsv();
 });
 
-/* ===================== AKHIR BAGIAN 1 ===================== */

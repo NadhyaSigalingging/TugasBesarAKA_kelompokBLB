@@ -1,9 +1,4 @@
-/* =====================================================================
-   css/style.css  (milik Orang B)
-   SEMUA WARNA DAN FONT ADA DI SINI. Nilai berupa tiga angka RGB
-   (tanpa koma) supaya Tailwind bisa mengatur transparansi.
-   Mau ganti tema? Cukup ubah angka di :root dan .dark.
-   ===================================================================== */
+
 
 :root {
   --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
