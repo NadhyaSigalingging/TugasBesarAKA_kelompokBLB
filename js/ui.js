@@ -217,16 +217,11 @@ document.addEventListener("DOMContentLoaded", () => {
   muatCsv();
 });
 
-/* =====================================================================
-   BAGIAN 2: benchmark (bagian B halaman), tabel, grafik, riwayat, CSV
-   ===================================================================== */
-
 const KUNCI_RIWAYAT = "lcs_riwayat_v1";
 const NAMA_SKENARIO = { acak: "Acak (dataset)", terbaik: "Terbaik", terburuk: "Terburuk" };
-let grafik = null;        // objek Chart.js yang sedang tampil
-let hasilTerakhir = null; // { baris, skenario, ukuran, algo, ulangi }
+let grafik = null;        
+let hasilTerakhir = null;
 
-/* ---------- Format angka ---------- */
 function fmtMs(v) {
   if (v === null || v === undefined) return "—";
   if (v >= 100) return v.toFixed(1);
@@ -235,7 +230,6 @@ function fmtMs(v) {
   return v.toFixed(6);
 }
 
-/* ---------- Validasi input ---------- */
 function parseUkuran(teks) {
   const bagian = teks.split(/[,\s;]+/).filter(Boolean);
   if (!bagian.length) return { error: "Isi minimal satu ukuran input, contoh: 5, 8, 10." };
@@ -275,7 +269,6 @@ function buatPeringatan(algo, ukuran, skenario) {
   return w;
 }
 
-/* ---------- Tombol Jalankan ---------- */
 function setSibuk(sibuk) {
   $("btnJalankan").disabled = sibuk;
   $("spinner").classList.toggle("hidden", !sibuk);
@@ -314,7 +307,6 @@ async function klikJalankan() {
   buatPeringatan(algo, u.angka, skenario).forEach((t) => tampilPesan("pesanB", "warn", "Perhatian", t));
 
   setSibuk(true);
-  // beri waktu browser menggambar spinner sebelum perhitungan berat
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
   try {
     const hasil = await Benchmark.jalankan({
@@ -336,12 +328,11 @@ async function klikJalankan() {
   }
 }
 
-/* ---------- Menampilkan hasil ---------- */
 function tampilHasil(h) {
   const wadah = $("hasilB");
   wadah.classList.remove("hidden");
   wadah.classList.remove("fade-in");
-  void wadah.offsetWidth; // memicu ulang animasi
+  void wadah.offsetWidth; 
   wadah.classList.add("fade-in");
 
   $("metaHasil").textContent =
@@ -403,8 +394,6 @@ function renderTabel(baris) {
   }).join("");
 }
 
-/* ---------- Grafik (Chart.js) ---------- */
-// Mengubah variabel CSS "79 70 229" menjadi warna "rgba(79, 70, 229, alpha)"
 function warnaCss(nama, alpha) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(nama).trim().split(/\s+/);
   return "rgba(" + v.join(", ") + ", " + (alpha == null ? 1 : alpha) + ")";
@@ -470,7 +459,6 @@ function renderUlangGrafik() {
   if (hasilTerakhir) renderGrafik(hasilTerakhir.baris);
 }
 
-/* ---------- Unduh CSV ---------- */
 function csvSel(v) {
   const s = v === null || v === undefined ? "" : String(v);
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -494,7 +482,6 @@ function unduhCsv() {
   URL.revokeObjectURL(url);
 }
 
-/* ---------- Riwayat (localStorage) ---------- */
 function bacaRiwayat() {
   try { return JSON.parse(localStorage.getItem(KUNCI_RIWAYAT) || "[]"); } catch (e) { return []; }
 }
@@ -521,7 +508,6 @@ function renderRiwayat() {
     : '<li class="py-3 text-muted">Belum ada riwayat. Jalankan benchmark terlebih dahulu.</li>';
 }
 
-/* ---------- Pasang pendengar bagian B ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   $("btnJalankan").addEventListener("click", klikJalankan);
   $("btnCsv").addEventListener("click", unduhCsv);
