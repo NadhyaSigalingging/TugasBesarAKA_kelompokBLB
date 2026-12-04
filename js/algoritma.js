@@ -39,13 +39,30 @@ const Algoritma = (function () {
     }
     return dp;
   }
-
-  // ---------- 1. ITERATIF (DP bottom-up) : O(n*m) ----------
+  // ---------- 1. ITERATIF (DP bottom-up) : waktu O(n*m) ----------
+  // Hanya menyimpan 2 baris tabel (baris sebelumnya + baris sekarang),
+  // karena sel dp[i][j] hanya butuh baris i-1 dan i. Memori O(m), bukan O(n*m),
+  // sehingga n = 10000 aman. Jumlah sel yang dihitung tetap n*m.
   function lcsIteratif(a, b) {
     a = String(a);
     b = String(b);
-    const dp = bangunTabel(a, b);
-    return dp[a.length][b.length];
+    const n = a.length;
+    const m = b.length;
+    let prev = new Int32Array(m + 1);
+    let curr = new Int32Array(m + 1);
+    for (let i = 1; i <= n; i++) {
+      const ai = a.charCodeAt(i - 1);
+      curr[0] = 0;
+      for (let j = 1; j <= m; j++) {
+        if (ai === b.charCodeAt(j - 1)) {
+          curr[j] = prev[j - 1] + 1;                       // huruf sama: perpanjang diagonal
+        } else {
+          curr[j] = prev[j] > curr[j - 1] ? prev[j] : curr[j - 1]; // ambil yang terbesar
+        }
+      }
+      const tukar = prev; prev = curr; curr = tukar;       // baris sekarang jadi "sebelumnya"
+    }
+    return prev[m];
   }
 
   // ---------- 2. REKURSIF MURNI (naif) : eksponensial ----------

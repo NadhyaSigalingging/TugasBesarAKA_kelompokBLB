@@ -45,8 +45,18 @@ function setTema(gelap) {
   if (typeof renderUlangGrafik === "function") renderUlangGrafik(); // warna grafik ikut berubah
 }
 
-/* ---------- Membaca CSV ---------- */
+
 function muatCsv() {
+  if (typeof DATA_SISWA !== "undefined" && DATA_SISWA.length >= 2) {
+    const batas = (x) => Math.max(0, Math.min(100, x));
+    App.siswa = DATA_SISWA.map((r, i) => ({
+      nomor: i + 1, math: batas(r[0]), reading: batas(r[1]), writing: batas(r[2]),
+    }));
+    isiPilihan();
+    renderKasus();
+    return;
+  }
+
   tampilPesan("pesanA", "info", "Memuat dataset…", "Membaca data/StudentsPerformance.csv");
   Papa.parse("data/StudentsPerformance.csv", {
     download: true,
