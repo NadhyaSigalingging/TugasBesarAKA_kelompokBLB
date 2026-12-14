@@ -1,333 +1,940 @@
-<!DOCTYPE html>
+<!doctype html>
+
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LCS Iteratif vs Rekursif | Kemiripan Pola Jawaban Ujian</title>
-
-  <!-- Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Terapkan mode gelap sebelum halaman tampil (supaya tidak berkedip) -->
-  <script>
-    try {
-      var t = localStorage.getItem("tema");
-      if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) {
-        document.documentElement.classList.add("dark");
-      }
-    } catch (e) {}
-  </script>
-
-  <!-- Tailwind via CDN; warna dibaca dari variabel di css/style.css -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: { sans: ["var(--font)"] },
-          colors: {
-            bg: "rgb(var(--bg) / <alpha-value>)",
-            surface: "rgb(var(--surface) / <alpha-value>)",
-            ink: "rgb(var(--ink) / <alpha-value>)",
-            muted: "rgb(var(--muted) / <alpha-value>)",
-            line: "rgb(var(--line) / <alpha-value>)",
-            primary: "rgb(var(--primary) / <alpha-value>)",
-            onprimary: "rgb(var(--onprimary) / <alpha-value>)",
-            accent: "rgb(var(--accent) / <alpha-value>)",
-            good: "rgb(var(--good) / <alpha-value>)",
-            bad: "rgb(var(--bad) / <alpha-value>)",
-            iter: "rgb(var(--c-iter) / <alpha-value>)",
-            rek: "rgb(var(--c-rek) / <alpha-value>)",
-            memo: "rgb(var(--c-memo) / <alpha-value>)",
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Perbandingan Algoritma LCS</title>
+    <script>
+      try {
+        var t = localStorage.getItem("tema");
+        if (
+          t === "dark" ||
+          (!t && matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { sans: ["var(--font)"] },
+            colors: {
+              bg: "rgb(var(--bg) / <alpha-value>)",
+              surface: "rgb(var(--surface) / <alpha-value>)",
+              ink: "rgb(var(--ink) / <alpha-value>)",
+              muted: "rgb(var(--muted) / <alpha-value>)",
+              line: "rgb(var(--line) / <alpha-value>)",
+              primary: "rgb(var(--primary) / <alpha-value>)",
+              onprimary: "rgb(var(--onprimary) / <alpha-value>)",
+              accent: "rgb(var(--accent) / <alpha-value>)",
+              good: "rgb(var(--good) / <alpha-value>)",
+              bad: "rgb(var(--bad) / <alpha-value>)",
+              iter: "rgb(var(--c-iter) / <alpha-value>)",
+              rek: "rgb(var(--c-rek) / <alpha-value>)",
+              memo: "rgb(var(--c-memo) / <alpha-value>)",
+            },
           },
         },
-      },
-    };
-  </script>
-  <link rel="stylesheet" href="css/style.css" />
-</head>
+      };
+    </script>
+    <link href="css/style.css" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: 239 241 244;
+        --surface: 255 255 255;
+        --ink: 31 41 55;
+        --muted: 107 117 130;
+        --line: 222 227 233;
+        --primary: 31 57 84;
+        --onprimary: 255 255 255;
+        --accent: 185 125 55;
+        --good: 35 125 87;
+        --bad: 180 69 64;
+        --c-iter: 49 91 135;
+        --c-rek: 174 81 67;
+        --c-memo: 58 125 100;
+        --font: Arial, Helvetica, sans-serif;
+      }
+      html.dark {
+        --bg: 25 31 39;
+        --surface: 33 41 51;
+        --ink: 233 237 242;
+        --muted: 160 172 186;
+        --line: 59 70 84;
+        --primary: 43 66 91;
+        --onprimary: 255 255 255;
+        --accent: 202 151 89;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: rgb(var(--bg)) !important;
+        color: rgb(var(--ink)) !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+      }
+      .app-header {
+        background: rgb(var(--surface));
+        border-bottom: 1px solid rgb(var(--line));
+        color: rgb(var(--ink));
+      }
+      .topbar {
+        max-width: 1440px;
+        margin: auto;
+        min-height: 66px;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .brand-mark {
+        width: 37px;
+        height: 37px;
+        display: grid;
+        place-items: center;
+        background: rgb(var(--primary));
+        color: white;
+        font-weight: 800;
+        font-size: 17px;
+        border-radius: 7px;
+        letter-spacing: -1px;
+      }
+      .brand-mark span {
+        color: #e2b36e;
+      }
+      .topbar-title {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .topbar-title strong {
+        font-size: 14px;
+      }
+      .topbar-title small {
+        color: rgb(var(--muted));
+        font-size: 11px;
+      }
+      .theme-toggle {
+        margin-left: auto;
+        border: 1px solid rgb(var(--line));
+        background: transparent;
+        color: rgb(var(--ink));
+        border-radius: 6px;
+        padding: 9px;
+        cursor: pointer;
+      }
+      .workspace {
+        max-width: 1440px;
+        margin: auto;
+        padding: 24px 28px 38px;
+        display: grid;
+        grid-template-columns: 205px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .sidebar {
+        position: sticky;
+        top: 20px;
+        padding: 13px 0;
+      }
+      .side-label,
+      .eyebrow {
+        color: rgb(var(--muted));
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+      }
+      .side-label {
+        padding: 0 12px 10px;
+      }
+      .side-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 12px;
+        margin: 3px 0;
+        border-radius: 6px;
+        color: rgb(var(--muted));
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .side-link span {
+        font-size: 10px;
+        color: rgb(var(--muted));
+        font-variant-numeric: tabular-nums;
+      }
+      .side-link:hover,
+      .side-link.active {
+        background: rgb(var(--primary) / 0.09);
+        color: rgb(var(--primary));
+      }
+      html.dark .side-link:hover,
+      html.dark .side-link.active {
+        color: rgb(var(--ink));
+      }
+      .side-note {
+        margin: 30px 8px 0;
+        padding: 14px;
+        border-left: 3px solid rgb(var(--accent));
+        background: rgb(var(--surface));
+      }
+      .side-note b {
+        font-size: 12px;
+      }
+      .side-note p {
+        margin: 6px 0 0;
+        color: rgb(var(--muted));
+        font-size: 11px;
+        line-height: 1.55;
+      }
+      .content-area {
+        min-width: 0;
+      }
+      .page-intro {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 4px 0 22px;
+      }
+      .page-intro .eyebrow {
+        margin: 0 0 7px;
+      }
+      .page-intro h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(26px, 3vw, 35px);
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+      .page-intro p:last-child {
+        margin: 7px 0 0;
+        color: rgb(var(--muted));
+        font-size: 13px;
+      }
+      .intro-tag {
+        padding: 7px 10px;
+        border: 1px solid rgb(var(--line));
+        border-radius: 4px;
+        color: rgb(var(--muted));
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+      main.content-area {
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+      }
+      section.work-panel {
+        margin: 0 !important;
+        padding: 22px !important;
+        background: rgb(var(--surface)) !important;
+        border: 1px solid rgb(var(--line)) !important;
+        border-radius: 7px !important;
+        box-shadow: 0 2px 8px rgb(20 30 45 / 0.035) !important;
+      }
+      section h2 {
+        font-size: 18px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.02em;
+      }
+      section h3 {
+        font-size: 14px !important;
+        font-weight: 700 !important;
+      }
+      .ikon-bulat {
+        display: none !important;
+      }
+      section .text-muted,
+      .text-muted {
+        color: rgb(var(--muted)) !important;
+      }
+      .label {
+        display: block;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: rgb(var(--muted)) !important;
+      }
+      .input {
+        width: 100%;
+        min-height: 39px;
+        padding: 8px 10px;
+        border: 1px solid rgb(var(--line)) !important;
+        border-radius: 5px !important;
+        background: rgb(var(--surface)) !important;
+        color: rgb(var(--ink)) !important;
+        font-size: 13px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 13px;
+        border-radius: 5px !important;
+        font-size: 12px !important;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: none !important;
+      }
+      .btn-utama {
+        background: rgb(var(--primary)) !important;
+        color: white !important;
+      }
+      .btn-sekunder {
+        background: rgb(var(--surface)) !important;
+        color: rgb(var(--ink)) !important;
+        border: 1px solid rgb(var(--line)) !important;
+      }
+      .btn:hover {
+        opacity: 0.88;
+        filter: none !important;
+      }
+      #kartuSiswa > div,
+      #hasilB .kartu,
+      section fieldset {
+        border-radius: 5px !important;
+        box-shadow: none !important;
+        border-color: rgb(var(--line)) !important;
+      }
+      #kartuSiswa > div {
+        background: rgb(var(--bg)) !important;
+      }
+      .huruf {
+        border-radius: 3px !important;
+        font-family: "Courier New", monospace;
+      }
+      .huruf-lcs {
+        background: rgb(var(--c-iter) / 0.13) !important;
+        border-color: rgb(var(--c-iter) / 0.4) !important;
+      }
+      #studi-kasus > .mt-6.grid > div,
+      #hasilB .grid > div {
+        border-radius: 5px !important;
+        box-shadow: none !important;
+      }
+      fieldset {
+        background: rgb(var(--bg)) !important;
+      }
+      input[type="checkbox"] {
+        accent-color: rgb(var(--primary));
+      }
+      table {
+        border-collapse: collapse;
+      }
+      table th {
+        background: rgb(var(--bg));
+        color: rgb(var(--muted));
+        font-size: 11px;
+      }
+      table td,
+      table th {
+        border-bottom: 1px solid rgb(var(--line));
+      }
+      #hasilB .kartu {
+        border-color: rgb(var(--line)) !important;
+      }
+      .panel-compact {
+        padding-top: 18px !important;
+        padding-bottom: 18px !important;
+      }
+      .panel-compact .mt-5 {
+        margin-top: 13px !important;
+      }
+      .app-footer {
+        max-width: 1440px;
+        margin: auto;
+        padding: 0 28px 25px;
+        text-align: right;
+        color: rgb(var(--muted));
+        font-size: 11px;
+      }
+      @media (max-width: 850px) {
+        .workspace {
+          grid-template-columns: 1fr;
+          padding: 17px 16px 28px;
+          gap: 12px;
+        }
+        .sidebar {
+          position: static;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          overflow-x: auto;
+          padding: 0 0 10px;
+        }
+        .side-label,
+        .side-note {
+          display: none;
+        }
+        .side-link {
+          flex: 0 0 auto;
+          padding: 9px 11px;
+          margin: 0;
+          font-size: 12px;
+        }
+        .page-intro {
+          margin: 5px 0 15px;
+        }
+        .app-footer {
+          padding: 0 16px 20px;
+          text-align: left;
+        }
+      }
+      @media (max-width: 560px) {
+        .topbar {
+          padding: 0 16px;
+          min-height: 58px;
+        }
+        section.work-panel {
+          padding: 16px !important;
+        }
+        .page-intro {
+          align-items: start;
+        }
+        .intro-tag {
+          display: none;
+        }
+      }
 
-<body class="bg-bg text-ink font-sans antialiased">
-  <a href="#studi-kasus" class="sr-only focus:not-sr-only focus:absolute focus:m-3 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Lewati ke konten</a>
+      .chart-panel {
+        width: 100%;
+        padding: 18px !important;
+        border: 1px solid rgb(var(--line)) !important;
+        border-radius: 8px !important;
+        background: rgb(var(--surface)) !important;
+      }
+      .chart-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .chart-heading h3 {
+        margin: 0;
+        font-size: 15px !important;
+      }
+      .chart-wrap {
+        position: relative;
+        width: 100%;
+        height: 370px;
+        margin-top: 14px;
+      }
+      #canvasGrafik {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #pesanGrafik {
+        margin-top: 10px !important;
+        line-height: 1.5;
+      }
+      @media (min-width: 1200px) {
+        .chart-wrap {
+          height: 410px;
+        }
+      }
+      @media (max-width: 850px) {
+        .chart-wrap {
+          height: 340px;
+        }
+      }
+      @media (max-width: 560px) {
+        .chart-panel {
+          padding: 13px !important;
+        }
+        .chart-wrap {
+          height: 290px;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-bg text-ink font-sans antialiased">
+    <a class="sr-only" href="#studi-kasus">Lewati ke konten</a>
+    <a
+      class="sr-only focus:not-sr-only focus:absolute focus:m-3 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
+      href="#studi-kasus"
+      >Lewati ke konten</a
+    >
 
-  <!-- ================= HEADER ================= -->
-  <header class="bg-primary text-onprimary">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <p class="text-sm font-semibold uppercase tracking-wider opacity-90">Tugas Besar · Analisis Kompleksitas Algoritma</p>
-          <h1 class="mt-2 text-2xl sm:text-4xl font-extrabold leading-tight">Kemiripan Pola Jawaban Ujian dengan LCS</h1>
-          <p class="mt-3 max-w-2xl opacity-95">
-            Membandingkan efisiensi Longest Common Subsequence versi <strong>iteratif</strong> dan <strong>rekursif</strong>
-            pada pola jawaban dua mahasiswa yang disimulasikan dari dataset <em>Students Performance in Exams</em>.
-          </p>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <span class="chip"><i data-lucide="database" class="w-4 h-4"></i> 1.000 mahasiswa</span>
-            <span class="chip"><i data-lucide="timer" class="w-4 h-4"></i> Iteratif O(n·m)</span>
-            <span class="chip"><i data-lucide="trending-up" class="w-4 h-4"></i> Rekursif murni eksponensial</span>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+      if (window.Chart) {
+        Chart.defaults.font.family = "Arial, Helvetica, sans-serif";
+        Chart.defaults.maintainAspectRatio = false;
+      }
+    </script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="js/algoritma.js"></script>
+    <script src="js/simulasi.js"></script>
+    <script src="js/benchmark.js"></script>
+    <script src="js/data-siswa.js"></script>
+    <script src="js/ui.js"></script>
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="side-label">MENU</div>
+        <a class="side-link active" href="#studi-kasus"
+          ><span>01</span> Simulasi LCS</a
+        >
+        <a class="side-link" href="#benchmark"><span>02</span> Uji Algoritma</a>
+        <a class="side-link" href="#kompleksitas"
+          ><span>03</span> Kompleksitas</a
+        >
+        <a class="side-link" href="#riwayat"><span>04</span> Riwayat</a>
+      </aside>
+      <main class="content-area">
+        <div class="page-intro">
+          <div>
+            <p class="eyebrow">LONGEST COMMON SUBSEQUENCE</p>
+            <h1>Perbandingan Algoritma LCS</h1>
+            <p>Pilih data, jalankan pengujian, lalu bandingkan hasilnya.</p>
           </div>
+          <div class="intro-tag">PROJECT / AKA</div>
         </div>
-        <button id="btnTema" type="button" class="btn chip !p-3 shrink-0" aria-label="Ganti mode terang/gelap">
-          <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
-          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 pb-16 space-y-8">
-
-    <!-- ================= A. STUDI KASUS ================= -->
-    <section id="studi-kasus" class="kartu p-5 sm:p-7" aria-labelledby="judulA">
-      <div class="flex items-center gap-3">
-        <span class="ikon-bulat"><i data-lucide="users" class="w-5 h-5"></i></span>
-        <div>
-          <h2 id="judulA" class="text-xl font-bold">A. Studi Kasus: Kemiripan Dua Mahasiswa</h2>
-          <p class="text-sm text-muted">Pola jawaban disimulasikan dari nilai mahasiswa, lalu dibandingkan dengan LCS.</p>
-        </div>
-      </div>
-
-      <div id="pesanA" class="mt-4 space-y-3" aria-live="polite"></div>
-
-      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 items-end">
-        <label class="lg:col-span-2 block">
-          <span class="label">Mahasiswa 1</span>
-          <select id="selSiswa1" class="input mt-1"></select>
-        </label>
-        <label class="lg:col-span-2 block">
-          <span class="label">Mahasiswa 2</span>
-          <select id="selSiswa2" class="input mt-1"></select>
-        </label>
-        <label class="block">
-          <span class="label">Jumlah soal (6–100)</span>
-          <input id="inputSoal" type="number" min="6" max="100" value="30" class="input mt-1" />
-        </label>
-        <button id="btnAcak" type="button" class="btn btn-sekunder">
-          <i data-lucide="shuffle" class="w-4 h-4"></i> Acak pasangan
-        </button>
-      </div>
-
-      <div id="kartuSiswa" class="mt-6 grid gap-4 md:grid-cols-2"></div>
-
-      <div class="mt-6">
-        <h3 class="font-semibold">Pola jawaban hasil simulasi</h3>
-        <p class="mt-1 text-sm text-muted flex flex-wrap items-center gap-2">
-          <span class="huruf huruf-lcs">A</span> huruf yang termasuk LCS
-          <span class="huruf">B</span> huruf lainnya
-        </p>
-        <div id="polaJawaban" class="mt-3 space-y-4"></div>
-      </div>
-
-      <div class="mt-6 grid gap-4 sm:grid-cols-3">
-        <div class="kartu p-5">
-          <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="ruler" class="w-4 h-4"></i> Panjang LCS</div>
-          <p id="statLcs" class="mt-2 text-3xl font-extrabold tabular-nums">—</p>
-          <p id="ketLcs" class="text-sm text-muted">&nbsp;</p>
-        </div>
-        <div class="kartu p-5">
-          <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="percent" class="w-4 h-4"></i> Persentase kemiripan</div>
-          <p id="statMirip" class="mt-2 text-3xl font-extrabold tabular-nums text-primary">—</p>
-          <p class="text-sm text-muted">LCS ÷ jumlah soal × 100</p>
-        </div>
-        <div class="kartu p-5">
-          <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="text" class="w-4 h-4"></i> Isi subsequence</div>
-          <p id="statSub" class="mt-2 font-mono text-lg font-bold break-all">—</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= B. PERBANDINGAN EFISIENSI ================= -->
-    <section id="benchmark" class="kartu p-5 sm:p-7" aria-labelledby="judulB">
-      <div class="flex items-center gap-3">
-        <span class="ikon-bulat"><i data-lucide="gauge" class="w-5 h-5"></i></span>
-        <div>
-          <h2 id="judulB" class="text-xl font-bold">B. Perbandingan Efisiensi (Running Time)</h2>
-          <p class="text-sm text-muted">Pilih algoritma, ukuran input, dan skenario. Waktu diukur dengan <code>performance.now()</code> lalu dirata-rata.</p>
-        </div>
-      </div>
-
-      <div id="pesanB" class="mt-4 space-y-3" aria-live="polite"></div>
-
-      <div class="mt-5 grid gap-5 lg:grid-cols-3">
-        <fieldset class="rounded-xl border border-line p-4">
-          <legend class="label px-1">Algoritma</legend>
-          <label class="flex items-center gap-2 py-1"><input id="chkIter" type="checkbox" checked /> <span class="w-2.5 h-2.5 rounded-full bg-iter"></span> Iteratif (DP)</label>
-          <label class="flex items-center gap-2 py-1"><input id="chkRek" type="checkbox" checked /> <span class="w-2.5 h-2.5 rounded-full bg-rek"></span> Rekursif murni</label>
-          <label class="flex items-center gap-2 py-1"><input id="chkMemo" type="checkbox" checked /> <span class="w-2.5 h-2.5 rounded-full bg-memo"></span> Rekursif + memoization</label>
-        </fieldset>
-
-        <div class="lg:col-span-2">
-          <label class="block">
-            <span class="label">Ukuran input (jumlah soal n), pisahkan dengan koma</span>
-            <input id="inputUkuran" type="text" value="5, 8, 10, 12, 13, 14" class="input mt-1" inputmode="numeric" />
-          </label>
-          <div class="mt-2 flex flex-wrap gap-2 text-sm">
-            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="5, 8, 10, 12, 13, 14">n kecil</button>
-            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="10, 50, 100, 250, 500, 1000">n menengah</button>
-            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="100, 250, 500, 1000, 2000">n besar</button>
-            <button type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm" data-preset="1, 10, 50, 100, 500, 1000, 2500, 5000, 10000">n 1 – 10000</button>
+        <section
+          aria-labelledby="judulA"
+          class="panel-study work-panel sm:p-7 kartu p-5"
+          id="studi-kasus"
+        >
+          <div class="flex items-center gap-3">
+            <span class="ikon-bulat"
+              ><i class="w-5 h-5" data-lucide="users"></i
+            ></span>
+            <div>
+              <h2 class="text-xl font-bold" id="judulA">
+                A. Simulasi Kemiripan Jawaban
+              </h2>
+              <p class="text-sm text-muted">
+                Pilih dua mahasiswa untuk membandingkan pola jawabannya.
+              </p>
+            </div>
           </div>
-        </div>
-
-        <label class="block">
-          <span class="label">Skenario</span>
-          <select id="selSkenario" class="input mt-1">
-            <option value="acak">Acak (dari dataset)</option>
-            <option value="terbaik">Terbaik (dua string identik)</option>
-            <option value="terburuk">Terburuk (tidak ada huruf sama)</option>
-          </select>
-        </label>
-        <label class="block">
-          <span class="label">Pengulangan (dirata-rata)</span>
-          <select id="selUlangi" class="input mt-1">
-            <option value="3">3 kali</option>
-            <option value="5" selected>5 kali</option>
-            <option value="10">10 kali</option>
-          </select>
-        </label>
-        <div class="flex items-end">
-          <button id="btnJalankan" type="button" class="btn btn-utama w-full">
-            <span id="spinner" class="spinner hidden"></span>
-            <i id="ikonJalan" data-lucide="play" class="w-4 h-4"></i>
-            <span id="teksJalankan">Jalankan</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="progressWrap" class="hidden mt-4" aria-live="polite">
-        <div class="flex justify-between text-sm text-muted"><span>Sedang mengukur…</span><span id="teksProgress">0%</span></div>
-        <div class="mt-1 h-2 rounded-full bg-line overflow-hidden">
-          <div id="barProgress" class="h-2 bg-primary transition-all duration-300" style="width:0%"></div>
-        </div>
-      </div>
-
-      <!-- Hasil (muncul setelah Jalankan) -->
-      <div id="hasilB" class="hidden mt-8 space-y-6">
-        <p id="metaHasil" class="text-sm text-muted"></p>
-
-        <div class="grid gap-4 sm:grid-cols-3">
-          <div class="kartu p-5">
-            <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="timer" class="w-4 h-4 text-iter"></i> Waktu iteratif</div>
-            <p id="statIter" class="mt-2 text-3xl font-extrabold tabular-nums">—</p>
-            <p id="ketIter" class="text-sm text-muted">&nbsp;</p>
-          </div>
-          <div class="kartu p-5">
-            <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="timer" class="w-4 h-4 text-rek"></i> Waktu rekursif murni</div>
-            <p id="statRek" class="mt-2 text-3xl font-extrabold tabular-nums">—</p>
-            <p id="ketRek" class="text-sm text-muted">&nbsp;</p>
-          </div>
-          <div class="kartu p-5">
-            <div class="flex items-center gap-2 text-sm font-medium text-muted"><i data-lucide="zap" class="w-4 h-4 text-accent"></i> Iteratif lebih cepat</div>
-            <p id="statRasio" class="mt-2 text-3xl font-extrabold tabular-nums text-primary">—</p>
-            <p id="ketRasio" class="text-sm text-muted">&nbsp;</p>
-          </div>
-        </div>
-
-        <div class="kartu overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-line">
-            <h3 class="font-bold">Tabel running time</h3>
-            <button id="btnCsv" type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm">
-              <i data-lucide="download" class="w-4 h-4"></i> Unduh CSV
+          <div aria-live="polite" class="mt-4 space-y-3" id="pesanA"></div>
+          <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-6 items-end">
+            <label class="lg:col-span-2 block">
+              <span class="label">Mahasiswa 1</span>
+              <select class="input mt-1" id="selSiswa1"></select>
+            </label>
+            <label class="lg:col-span-2 block">
+              <span class="label">Mahasiswa 2</span>
+              <select class="input mt-1" id="selSiswa2"></select>
+            </label>
+            <label class="block">
+              <span class="label">Jumlah soal</span>
+              <input
+                class="input mt-1"
+                id="inputSoal"
+                max="100"
+                min="6"
+                type="number"
+                value="30"
+              />
+            </label>
+            <button class="btn btn-sekunder" id="btnAcak" type="button">
+              <i class="w-4 h-4" data-lucide="shuffle"></i> Acak pasangan
             </button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead>
-                <tr class="text-muted">
-                  <th class="px-3 py-3 text-right font-semibold border-b border-line">n</th>
-                  <th class="px-3 py-3 text-right font-semibold border-b border-line">Iteratif (ms)</th>
-                  <th class="px-3 py-3 text-right font-semibold border-b border-line">Rekursif murni (ms)</th>
-                  <th class="px-3 py-3 text-right font-semibold border-b border-line">Memoization (ms)</th>
-                  <th class="px-3 py-3 text-right font-semibold border-b border-line">LCS</th>
-                  <th class="px-3 py-3 text-center font-semibold border-b border-line">Hasil sama?</th>
-                  <th class="px-3 py-3 text-left font-semibold border-b border-line">Catatan</th>
-                </tr>
-              </thead>
-              <tbody id="tabelBody"></tbody>
-            </table>
+          <div class="mt-6 grid gap-4 md:grid-cols-2" id="kartuSiswa"></div>
+          <div class="mt-6">
+            <h3 class="font-semibold">Pola Jawaban</h3>
+            <p
+              class="mt-1 text-sm text-muted flex flex-wrap items-center gap-2"
+            >
+              <span class="huruf huruf-lcs">A</span> Bagian LCS
+              <span class="huruf">B</span> Bagian lainnya
+            </p>
+            <div class="mt-3 space-y-4" id="polaJawaban"></div>
           </div>
-          <p class="px-4 py-3 text-xs text-muted flex flex-wrap gap-x-4 gap-y-1">
-            <span><span class="font-semibold text-good">Hijau</span> = tercepat di barisnya</span>
-            <span><span class="font-semibold text-bad">Merah</span> = terlambat di barisnya</span>
-            <span>— = tidak dijalankan / dilewati</span>
-          </p>
-        </div>
-
-        <div class="kartu p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-bold">Grafik running time</h3>
-                        <div class="flex flex-wrap items-center gap-4">
-              <label class="flex items-center gap-2 text-sm">
-                <input id="chkLog" type="checkbox" /> Skala log (sumbu Y)
-              </label>
-              <label class="flex items-center gap-2 text-sm">
-                <input id="chkLogX" type="checkbox" /> Skala log (sumbu X)
-              </label>
+          <div class="mt-6 grid gap-4 sm:grid-cols-3">
+            <div class="kartu p-5">
+              <div
+                class="flex items-center gap-2 text-sm font-medium text-muted"
+              >
+                <i class="w-4 h-4" data-lucide="ruler"></i> Panjang LCS
+              </div>
+              <p class="mt-2 text-3xl font-extrabold tabular-nums" id="statLcs">
+                —
+              </p>
+              <p class="text-sm text-muted" id="ketLcs"> </p>
             </div>
-          <div class="mt-3 h-80 sm:h-96"><canvas id="canvasGrafik" role="img" aria-label="Grafik running time terhadap ukuran input"></canvas></div>
-          <p id="pesanGrafik" class="mt-2 text-sm text-muted"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= KOMPLEKSITAS ================= -->
-    <section class="kartu p-5 sm:p-7" aria-labelledby="judulK">
-      <div class="flex items-center gap-3">
-        <span class="ikon-bulat"><i data-lucide="book-open" class="w-5 h-5"></i></span>
-        <h2 id="judulK" class="text-xl font-bold">Kompleksitas Tiga Versi Algoritma</h2>
-      </div>
-      <div class="mt-5 grid gap-4 md:grid-cols-3 text-sm">
-        <div class="rounded-xl border border-line p-4">
-          <p class="font-bold text-iter">Iteratif (DP bottom-up)</p>
-          <p class="mt-1 text-2xl font-extrabold">O(n·m)</p>
-          <p class="mt-2 text-muted">Mengisi tabel (n+1)×(m+1); tiap sel dihitung tepat sekali dengan kerja tetap. Waktu sama di kasus terbaik maupun terburuk.</p>
-        </div>
-        <div class="rounded-xl border border-line p-4">
-          <p class="font-bold text-rek">Rekursif murni</p>
-          <p class="mt-1 text-2xl font-extrabold">Eksponensial</p>
-          <p class="mt-2 text-muted">Subproblem yang sama dihitung berulang. Terburuk ≈ 2·C(n+m, n) − 1 panggilan (≈ 4ⁿ untuk n = m). Terbaik (string identik) hanya O(n).</p>
-        </div>
-        <div class="rounded-xl border border-line p-4">
-          <p class="font-bold text-memo">Rekursif + memoization</p>
-          <p class="mt-1 text-2xl font-extrabold">O(n·m)</p>
-          <p class="mt-2 text-muted">Hasil tiap (i, j) disimpan, sehingga dihitung sekali. Kedalaman rekursi O(n+m), jadi n besar berisiko <em>stack overflow</em>.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="kartu p-5 sm:p-7" aria-labelledby="judulR">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="ikon-bulat"><i data-lucide="history" class="w-5 h-5"></i></span>
-          <div>
-            <h2 id="judulR" class="text-xl font-bold">Riwayat Eksperimen</h2>
-            <p class="text-sm text-muted">Tersimpan di browser ini (10 terakhir).</p>
+            <div class="kartu p-5">
+              <div
+                class="flex items-center gap-2 text-sm font-medium text-muted"
+              >
+                <i class="w-4 h-4" data-lucide="percent"></i> Kemiripan
+              </div>
+              <p
+                class="mt-2 text-3xl font-extrabold tabular-nums text-primary"
+                id="statMirip"
+              >
+                —
+              </p>
+              <p class="text-sm text-muted">
+                Panjang LCS dibanding jumlah soal
+              </p>
+            </div>
+            <div class="kartu p-5">
+              <div
+                class="flex items-center gap-2 text-sm font-medium text-muted"
+              >
+                <i class="w-4 h-4" data-lucide="text"></i> Urutan LCS
+              </div>
+              <p
+                class="mt-2 font-mono text-lg font-bold break-all"
+                id="statSub"
+              >
+                —
+              </p>
+            </div>
           </div>
-        </div>
-        <button id="btnHapusRiwayat" type="button" class="btn btn-sekunder !py-1.5 !px-3 !text-sm">Hapus riwayat</button>
-      </div>
-      <ul id="daftarRiwayat" class="mt-4 divide-y divide-line text-sm"></ul>
-    </section>
-  </main>
-
-  <footer class="text-center text-sm text-muted pb-10">
-    Tugas Besar Analisis Kompleksitas Algoritma · Semester Ganjil 2026/2027 · Disusun oleh [Nama A] dan [Nama B]
-  </footer>
-
-  <!-- Pustaka (CDN) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-
-  <!-- Kode kita (URUTAN WAJIB) -->
-  <script src="js/algoritma.js"></script>
-  <script src="js/simulasi.js"></script>
-  <script src="js/benchmark.js"></script>
-  <script src="js/data-siswa.js"></script>
-  <script src="js/ui.js"></script>
-</body>
+        </section>
+        <section
+          aria-labelledby="judulB"
+          class="panel-benchmark work-panel sm:p-7 kartu p-5"
+          id="benchmark"
+        >
+          <div class="flex items-center gap-3">
+            <span class="ikon-bulat"
+              ><i class="w-5 h-5" data-lucide="gauge"></i
+            ></span>
+            <div>
+              <h2 class="text-xl font-bold" id="judulB">
+                B. Uji Waktu Algoritma
+              </h2>
+              <p class="text-sm text-muted">
+                Atur pengujian, lalu klik Jalankan untuk melihat waktu eksekusi.
+              </p>
+            </div>
+          </div>
+          <div aria-live="polite" class="mt-4 space-y-3" id="pesanB"></div>
+          <div class="mt-5 grid gap-5 lg:grid-cols-3">
+            <fieldset class="rounded-xl border border-line p-4">
+              <legend class="label px-1">Algoritma</legend>
+              <label class="flex items-center gap-2 py-1"
+                ><input checked="" id="chkIter" type="checkbox" />
+                <span class="w-2.5 h-2.5 rounded-full bg-iter"></span>
+                Iteratif</label
+              >
+              <label class="flex items-center gap-2 py-1"
+                ><input checked="" id="chkRek" type="checkbox" />
+                <span class="w-2.5 h-2.5 rounded-full bg-rek"></span> Rekursif
+                murni</label
+              >
+              <label class="flex items-center gap-2 py-1"
+                ><input checked="" id="chkMemo" type="checkbox" />
+                <span class="w-2.5 h-2.5 rounded-full bg-memo"></span>
+                Memoization</label
+              >
+            </fieldset>
+            <div class="lg:col-span-2">
+              <label class="block">
+                <span class="label">Ukuran input (pisahkan dengan koma)</span>
+                <input
+                  class="input mt-1"
+                  id="inputUkuran"
+                  inputmode="numeric"
+                  type="text"
+                  value="5, 8, 10, 12, 13, 14"
+                />
+              </label>
+              <div class="mt-2 flex flex-wrap gap-2 text-sm">
+                <button
+                  class="btn btn-sekunder !py-1.5 !px-3 !text-sm"
+                  data-preset="5, 8, 10, 12, 13, 14"
+                  type="button"
+                >
+                  n kecil
+                </button>
+                <button
+                  class="btn btn-sekunder !py-1.5 !px-3 !text-sm"
+                  data-preset="10, 50, 100, 250, 500, 1000"
+                  type="button"
+                >
+                  n menengah
+                </button>
+                <button
+                  class="btn btn-sekunder !py-1.5 !px-3 !text-sm"
+                  data-preset="100, 250, 500, 1000, 2000"
+                  type="button"
+                >
+                  n besar
+                </button>
+                <button
+                  class="btn btn-sekunder !py-1.5 !px-3 !text-sm"
+                  data-preset="1, 10, 50, 100, 500, 1000, 2500, 5000, 10000"
+                  type="button"
+                >
+                  n 1 – 10000
+                </button>
+              </div>
+            </div>
+            <label class="block">
+              <span class="label">Skenario</span>
+              <select class="input mt-1" id="selSkenario">
+                <option value="acak">Acak</option>
+                <option value="terbaik">Terbaik (pola sama)</option>
+                <option value="terburuk">
+                  Terburuk (tidak ada huruf sama)
+                </option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="label">Jumlah pengulangan</span>
+              <select class="input mt-1" id="selUlangi">
+                <option value="3">3 kali</option>
+                <option selected="" value="5">5 kali</option>
+                <option value="10">10 kali</option>
+              </select>
+            </label>
+            <div class="flex items-end">
+              <button
+                class="btn btn-utama w-full"
+                id="btnJalankan"
+                type="button"
+              >
+                <span class="spinner hidden" id="spinner"></span>
+                <i class="w-4 h-4" data-lucide="play" id="ikonJalan"></i>
+                <span id="teksJalankan">Jalankan</span>
+              </button>
+            </div>
+          </div>
+          <div aria-live="polite" class="hidden mt-4" id="progressWrap">
+            <div class="flex justify-between text-sm text-muted">
+              <span>Mengukur waktu...</span><span id="teksProgress">0%</span>
+            </div>
+            <div class="mt-1 h-2 rounded-full bg-line overflow-hidden">
+              <div
+                class="h-2 bg-primary transition-all duration-300"
+                id="barProgress"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+          <div class="hidden mt-8 space-y-6" id="hasilB">
+            <p class="text-sm text-muted" id="metaHasil"></p>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <div class="kartu p-5">
+                <div
+                  class="flex items-center gap-2 text-sm font-medium text-muted"
+                >
+                  <i class="w-4 h-4 text-iter" data-lucide="timer"></i> Iteratif
+                </div>
+                <p
+                  class="mt-2 text-3xl font-extrabold tabular-nums"
+                  id="statIter"
+                >
+                  —
+                </p>
+                <p class="text-sm text-muted" id="ketIter"> </p>
+              </div>
+              <div class="kartu p-5">
+                <div
+                  class="flex items-center gap-2 text-sm font-medium text-muted"
+                >
+                  <i class="w-4 h-4 text-rek" data-lucide="timer"></i> Rekursif
+                  murni
+                </div>
+                <p
+                  class="mt-2 text-3xl font-extrabold tabular-nums"
+                  id="statRek"
+                >
+                  —
+                </p>
+                <p class="text-sm text-muted" id="ketRek"> </p>
+              </div>
+              <div class="kartu p-5">
+                <div
+                  class="flex items-center gap-2 text-sm font-medium text-muted"
+                >
+                  <i class="w-4 h-4 text-accent" data-lucide="zap"></i>
+                  Perbandingan waktu
+                </div>
+                <p
+                  class="mt-2 text-3xl font-extrabold tabular-nums text-primary"
+                  id="statRasio"
+                >
+                  —
+                </p>
+                <p class="text-sm text-muted" id="ketRasio"> </p>
+              </div>
+            </div>
+            <div class="kartu overflow-hidden">
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-line"
+              >
+                <h3 class="font-bold">Hasil Pengujian</h3>
+                <button
+                  class="btn btn-sekunder !py-1.5 !px-3 !text-sm"
+                  id="btnCsv"
+                  type="button"
+                >
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="text-muted">
+                      <th
+                        class="px-3 py-3 text-right font-semibold border-b border-line"
+                      >
+                        n
+                      </th>
+                      <th
+                        class="px-3 py-3 text-right font-semibold border-b border-line"
+                      >
+                        Iteratif (ms)
+                      </th>
+                      <th
+                        class="px-3 py-3 text-right font-semibold border-b border-line"
+                      >
+                        Rekursif murni (ms)
+                      </th>
+                      <th
+                        class="px-3 py-3 text-right font-semibold border-b border-line"
+                      >
+                        Memoization (ms)
+                      </th>
+                      <th
+                        class="px-3 py-3 text-right font-semibold border-b border-line"
+                      >
+                        LCS
+                      </th>
+                      <th
+                        class="px-3 py-3 text-center font-semibold border-b border-line"
+                      >
+                        Hasil sama?
+                      </th>
+                      <th
+                        class="px-3 py-3 text-left font-semibold border-b border-line"
+                      >
+                        Catatan
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabelBody"></tbody>
+                </table>
+              </div>
+              <p
+                class="px-4 py-3 text-xs text-muted flex flex-wrap gap-x-4 gap-y-1"
+              >
+                <span
+                  ><span class="font-semibold text-good">Hijau</span> = tercepat
+                  di barisnya</span
+                >
+                <span
+                  ><span class="font-semibold text-bad">Merah</span> = terlambat
+                  di barisnya</span
+                >
+                <span>— = tidak dijalankan / dilewati</span>
+              </p>
+            </div>
+            <div class="kartu chart-panel p-4 sm:p-5">
+              <div class="chart-heading">
+                <h3 class="font-bold">Grafik Waktu Eksekusi</h3>
+                <div class="flex flex-wrap items-center gap-4">
+                  <label class="flex items-center gap-2 text-sm">
+                    <input id="chkLog" type="checkbox" /> Skala log Y
+                  </label>
+                  <label class="flex items-center gap-2 text-sm">
+                    <input id="chkLogX" type="checkbox" /> Skala log X
+                  </label>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas
+                  aria-label="Grafik Waktu Eksekusi terhadap ukuran input"
+                  id="canvasGrafik"
+                  role="img"
+                ></canvas>
+              </div>
+              <p class="mt-2 text-sm text-muted" id="pesanGrafik"></p>
+            </div>
+          </div>
+        </section>
+        <section
+          aria-labelledby="judulK"
+          class="panel-compact work-panel sm:p-7 kartu p-5"
+          id="kompleksitas"
+        >
+          <div class="flex items-center gap-3">
+            <span class="ikon-bulat"
+              ><i class="w-5 h-5" data-lucide="book-open"></i
+            ></span>
+            <h2 class="text-xl font-bold" id="judulK">
+              Kompleksitas Algoritma
+            </h2>
+          </div>
+          <div class="mt-5 grid gap-4 md:grid-cols-3 text-sm">
+            <div class="rounded-xl border border-line p-4">
+              <p class="font-bold text-iter">Iteratif (DP bottom-up)</p>
+              <p class="mt-1 text-2xl font-extrabold">O(n·m)</p>
+              <p class="mt-2 text-muted">
+                Mengisi tabel satu per satu. Kompleksitas waktu O(n·m).
+              </p>
+            </div>
+            <div class="rounded-xl border border-line p-4">
+              <p class="font-bold text-rek">Rekursif murni</p>
+              <p class="mt-1 text-2xl font-extrabold">Eksponensial</p>
+              <p class="mt-2 text-muted">
+                Banyak perhitungan diulang. Pada kasus terburuk, waktunya
+                eksponensial.
+              </p>
+            </div>
+            <div class="rounded-xl border border-line p-4">
+              <p class="font-bold text-memo">Memoization</p>
+              <p class="mt-1 text-2xl font-extrabold">O(n·m)</p>
+              <p class="mt-2 text-muted">
+                Hasil perhitungan disimpan agar tidak dihitung ulang.
+                Kompleksitas waktu O(n·m).
+              </p>
+            </div>
+          </div>
+        </section>
+        <section
+          aria-labelledby="judulR"
+          class="panel-compact work-panel sm:p-7 kartu p-5"
+          id="riwayat"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="ikon-bulat"
+                ><i class="w-5 h-5" data-lucide="history"></i
+              ></span>
+              <div>
+                <h2 class="text-xl font-bold" id="judulR">Riwayat Pengujian</h2>
+                <p class="text-sm text-muted">
+                  Menyimpan 10 pengujian terakhir di browser.
+                </p>
+              </div>
+            </div>
+            <button
+              class="btn btn-sekunder !py-1.5 !px-3 !text-sm"
+              id="btnHapusRiwayat"
+              type="button"
+            >
+              Hapus riwayat
+            </button>
+          </div>
+          <ul class="mt-4 divide-y divide-line text-sm" id="daftarRiwayat"></ul>
+        </section>
+      </main>
+    </div>
+    <footer class="app-footer">
+      Tugas Besar Analisis Kompleksitas Algoritma · Arya Stephani Sinaga –
+      Nadhya Sigalingging
+    </footer>
+  </body>
 </html>
-
