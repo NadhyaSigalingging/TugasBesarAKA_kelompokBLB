@@ -459,6 +459,90 @@
           height: 290px;
         }
       }
+
+      .page-intro {
+        align-items: center;
+      }
+      .page-intro > button.theme-toggle {
+        flex: 0 0 auto;
+        margin-left: auto;
+      }
+      @media (max-width: 560px) {
+        .page-intro > button.theme-toggle {
+          padding: 8px;
+        }
+      }
+
+      #polaJawaban {
+        display: flex;
+        flex-direction: column;
+        gap: 16px !important;
+      }
+      #polaJawaban > div {
+        padding: 14px 16px;
+        border: 1px solid rgb(var(--line));
+        border-radius: 9px;
+        background: rgb(var(--bg));
+      }
+      #polaJawaban .huruf {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 29px;
+        min-height: 32px;
+        margin: 2px 3px 2px 0;
+        padding: 5px 7px;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px !important;
+        background: #e9edf2;
+        color: #263548;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      #polaJawaban .huruf-lcs {
+        background: #c9e3f0 !important;
+        border: 2px solid #75c7e8 !important;
+        color: #07355b !important;
+        box-shadow: 0 0 0 1px rgb(22 134 83 / 0.12);
+      }
+      #polaJawaban .huruf:not(.huruf-lcs) {
+        background: #e5eaf2 !important;
+        border: 1px solid #9aa9bc !important;
+        color: #34445a !important;
+      }
+      html.dark #polaJawaban > div {
+        background: rgb(var(--bg));
+      }
+      html.dark #polaJawaban .huruf-lcs {
+        background: #16404b !important;
+        border-color: #42b4c8 !important;
+        color: #d9ffeb !important;
+      }
+      html.dark #polaJawaban .huruf:not(.huruf-lcs) {
+        background: #354254 !important;
+        border-color: #68788d !important;
+        color: #edf2f8 !important;
+      }
+      #studi-kasus .huruf-lcs {
+        background: #c9f0dc !important;
+        border: 2px solid #166886 !important;
+        color: #074c5b !important;
+      }
+      #studi-kasus .huruf:not(.huruf-lcs) {
+        background: #e5eaf2 !important;
+        border: 1px solid #9aa9bc !important;
+        color: #34445a !important;
+      }
+      html.dark #studi-kasus .huruf-lcs {
+        background: #16434b !important;
+        border-color: #42bbc8 !important;
+        color: #d9ffeb !important;
+      }
+      html.dark #studi-kasus .huruf:not(.huruf-lcs) {
+        background: #354254 !important;
+        border-color: #68788d !important;
+        color: #edf2f8 !important;
+      }
     </style>
   </head>
   <body class="bg-bg text-ink font-sans antialiased">
@@ -478,6 +562,7 @@
       }
     </script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <!-- Kode kita (URUTAN WAJIB) -->
     <script src="js/algoritma.js"></script>
     <script src="js/simulasi.js"></script>
     <script src="js/benchmark.js"></script>
@@ -502,6 +587,16 @@
             <h1>Perbandingan Algoritma LCS</h1>
             <p>Pilih data, jalankan pengujian, lalu bandingkan hasilnya.</p>
           </div>
+          <button
+            aria-label="Ganti mode terang/gelap"
+            class="theme-toggle"
+            id="btnTema"
+            type="button"
+          >
+            <i class="w-5 h-5 dark:hidden" data-lucide="moon"></i>
+            <i class="w-5 h-5 hidden dark:block" data-lucide="sun"></i>
+          </button>
+
           <div class="intro-tag">PROJECT / AKA</div>
         </div>
         <section
@@ -723,6 +818,7 @@
               ></div>
             </div>
           </div>
+          <!-- Hasil (muncul setelah Jalankan) -->
           <div class="hidden mt-8 space-y-6" id="hasilB">
             <p class="text-sm text-muted" id="metaHasil"></p>
             <div class="grid gap-4 sm:grid-cols-3">
@@ -927,6 +1023,7 @@
             >
               Hapus riwayat
             </button>
+            
           </div>
           <ul class="mt-4 divide-y divide-line text-sm" id="daftarRiwayat"></ul>
         </section>
