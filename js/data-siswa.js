@@ -1,5 +1,4 @@
-﻿// Dibuat otomatis dari archive/StudentsPerformance.csv
-// Format: [math, reading, writing]
+﻿
 const DATA_SISWA = [
 [72,72,74],
 [69,90,88],

@@ -2,10 +2,9 @@
 "use strict";
 
 const SEED = 2026;           
-const App = { siswa: [] };   // data siswa: [{ nomor, math, reading, writing }]
+const App = { siswa: [] };  
 const $ = (id) => document.getElementById(id);
 
-/* ---------- Utilitas ---------- */
 function esc(teks) {
   return String(teks).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
@@ -20,7 +19,6 @@ function bersihPesan(id) {
   $(id).innerHTML = "";
 }
 
-// Menambah pesan ramah. tipe: "info" | "warn" | "error"
 function tampilPesan(id, tipe, judul, teks) {
   const gaya = {
     info: "border-primary/30 bg-primary/10",
@@ -38,7 +36,6 @@ function tampilPesan(id, tipe, judul, teks) {
   buatIkon();
 }
 
-/* ---------- Mode gelap ---------- */
 function setTema(gelap) {
   document.documentElement.classList.toggle("dark", gelap);
   try { localStorage.setItem("tema", gelap ? "dark" : "light"); } catch (e) {}
@@ -121,7 +118,6 @@ function prosesCsv(hasil) {
   renderKasus();
 }
 
-/* ---------- Studi kasus (bagian A) ---------- */
 function isiPilihan() {
   const opsi = App.siswa
     .map((s, i) =>
@@ -214,7 +210,6 @@ function renderKasus() {
   $("statSub").textContent = d.subsequence || "(kosong)";
 }
 
-/* ---------- Pasang semua pendengar ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   $("btnTema").addEventListener("click", () =>
     setTema(!document.documentElement.classList.contains("dark"))
