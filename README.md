@@ -32,10 +32,6 @@ Aplikasi ini mengukur kemiripan urutan pola jawaban ujian (huruf `A`, `B`, `C`, 
 3. Untuk cek modul terpisah, buka `uji-algoritma.html`, `uji-simulasi.html`, atau `uji-benchmark.html`.
 
 
-## Pengujian, Batasan & Catatan Teknis
-- Batas pengaman di `js/benchmark.js`: rekursif murni dibatasi `n <= 25` (skenario lain) / `n <= 2000` (terbaik) dan maksimal 40 juta panggilan; ukuran input maksimal `10000`.
-- Catatan kejujuran teknis: periksa keselarasan bagian eksperimen yang masih belum lengkap di laporan serta status `return` pada `lcsRekursif` di `js/algoritma.js` sebelum pemeriksaan dosen.
-
 ## Referensi
 1. Cormen, T. H., et al. *Introduction to Algorithms* (3rd ed.). MIT Press.
 2. Levitin, A. *Introduction to the Design and Analysis of Algorithms* (3rd ed.). Pearson.
