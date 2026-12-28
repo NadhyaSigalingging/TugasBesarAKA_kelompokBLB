@@ -31,6 +31,14 @@ Aplikasi ini mengukur kemiripan urutan pola jawaban ujian (huruf `A`, `B`, `C`, 
 2. Jalankan `index.html` melalui **Live Server** (disarankan agar tidak ada kendala *browser*).
 3. Untuk cek modul terpisah, buka `uji-algoritma.html`, `uji-simulasi.html`, atau `uji-benchmark.html`.
 
+## Tampilan
+<img width="1627" height="971" alt="image" src="https://github.com/user-attachments/assets/1978a930-9343-4ba7-a3cc-14d9c16f83ac" />
+
+<img width="1230" height="690" alt="image" src="https://github.com/user-attachments/assets/03784f03-4143-407e-b09a-c53d3cc6d6e0" />
+
+<img width="1217" height="971" alt="image" src="https://github.com/user-attachments/assets/2f6bcfa9-bb0b-4d3f-ac6d-99cab0af7544" />
+
+
 
 ## Referensi
 1. Cormen, T. H., et al. *Introduction to Algorithms* (3rd ed.). MIT Press.
